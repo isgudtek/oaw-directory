@@ -1,0 +1,77 @@
+# Open Agentic Web Directory
+
+A DMOZ-style public directory of verified **Open Agentic Web** sites, built for the **Worldwide Agentic Web MVP Profile 0.3** (`cognizant-ai-labs/agentic-web`).
+
+- **Live directory:** https://isgudtek.github.io/oaw-directory/
+- **Source repository:** https://github.com/isgudtek/oaw-directory
+- **Index feed:** https://isgudtek.github.io/oaw-directory/index.json
+- **Directory agent:** https://isgudtek.github.io/oaw-directory/oaw_directory
+- **Directory bridge:** https://isgudtek.github.io/oaw-directory/directory-bridge.json
+
+## What is in this build
+
+| File | Purpose |
+| --- | --- |
+| `agent-manifest.json` | WWAW manifest: network `oaw_directory`, front agent `directory_concierge`, open peer policy, Otari default + BYOK hint, read-only actions |
+| `oaw_directory.network.json` | Resolved data-only Neuro SAN network with `website_search_directory` and `website_get_site_benchmarks` |
+| `index.html` / `styles.css` / `site.js` | Directory UI: categories, search, benchmark badges, join snippet, concierge chat |
+| `site-actions.js` / `directory-state.js` | Read-only directory search and benchmark actions |
+| `bridge/` | Cross-site action bridge sharing the read-only directory actions |
+| `runtime/` | Browser runtime (copied from the agentic-web reference runtime; Apache-2.0 license retained) |
+| `seeds.txt` | Manually seeded list of the 24 live WWAW site bases across the 10 source repositories |
+| `index.json` | Generated registry of verified sites with conformance, latency, CORS, safety, and ping data |
+| `directory-bridge.json` | Drop-in bridge for WWAW sites with mandatory discovery + anonymous ping directives |
+| `scripts/benchmark.mjs` | Node 22 audit/benchmark script |
+| `.github/workflows/benchmark.yml` | CI: runs on push, 6-hour cron, and `repository_dispatch: agent_ping` |
+| `worker/ping-relay.js` / `worker/wrangler.toml` / `worker/DEPLOY.md` | Anonymous Cloudflare Worker ping relay (ready to deploy) |
+
+## Seeded sites (manual for now)
+
+The 10 source repositories were **not modified**. Their live site bases are listed in `seeds.txt` and were audited into `index.json` by `scripts/benchmark.mjs`:
+
+1. `isgudtek/job-procurement` — `https://isgudtek.github.io/job-procurement/`
+2. `isgudtek/openagentic-meridian` — `https://isgudtek.github.io/openagentic-meridian/`
+3. `isgudtek/openagentifier` — `https://isgudtek.github.io/openagentifier/`
+4. `isgudtek/databrokers1` — `https://isgudtek.github.io/databrokers1/`
+5. `isgudtek/open-agentic-devices` — 5 sub-sites under `/open-agentic-devices/`
+6. `isgudtek/open-agentic-hotels` — 4 sub-sites under `/open-agentic-hotels/`
+7. `isgudtek/open-agentic-diorama-market` — 3 sub-sites under `/open-agentic-diorama-market/`
+8. `isgudtek/open-agentic-dioramas` — 2 sub-sites under `/open-agentic-dioramas/`
+9. `isgudtek/proove` — 5 sub-sites under `/proove/`
+10. `aiworkboard/aiworkboard.github.io` — `https://aiworkboard.github.io/`
+
+See [`PENDING-REPOS.md`](PENDING-REPOS.md) for the exact per-repo changes to apply later.
+
+## Benchmark and verification
+
+`scripts/benchmark.mjs` independently fetches each candidate's `agent-manifest.json` and referenced network definition:
+
+- verifies HTTPS 200, CORS header, `networks[].name/front_man/hocon`, valid JSON (or recognizable HOCON), a non-empty `tools` array, and that `front_man` is defined in the network;
+- measures manifest latency, checks CORS on manifest and network;
+- scans agent instructions for prompt-injection/exfiltration patterns (`safety_passed`);
+- increments `ping_count` only for verified `agent_ping` dispatches with `status: "ok"`;
+- sorts by conformance, ping count, then latency, and writes `index.json`.
+
+Run locally:
+
+```bash
+npm run check:files
+npm run benchmark
+npm start   # http://127.0.0.1:8080/
+```
+
+## Cloudflare Worker ping relay
+
+`wrangler` was not installed/authenticated in the build environment, so the worker is **not deployed yet**. `directory-bridge.json` currently uses the placeholder:
+
+```text
+https://oaw-ping.isgudtek.workers.dev/ping
+```
+
+Deploy with the two commands in [`worker/DEPLOY.md`](worker/DEPLOY.md), then update `ping_relay_url` in `directory-bridge.json` to the deployed `workers.dev` URL.
+
+## Pending before the directory is fully wired to the network
+
+- Deploy the ping relay and replace the placeholder `ping_relay_url`.
+- Apply the per-repo updates in `PENDING-REPOS.md` (add `oaw_directory` to `links.json`, copy `directory-bridge.json`, ensure `allowed_peers`, append front-agent instructions).
+- After the source repos are updated, let the workflow re-benchmark; ping counts will begin accumulating from real peer traffic.

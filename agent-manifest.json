@@ -1,0 +1,68 @@
+{
+  "brand": "Open Agentic Web Directory",
+  "networks": [
+    {
+      "name": "oaw_directory",
+      "front_man": "directory_concierge",
+      "hocon": "./oaw_directory.network.json",
+      "description": "Discover verified Open Agentic Web sites by category, capability, and live benchmark score.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "directory"
+      ],
+      "sample_queries": [
+        "Which verified Open Agentic Web sites exist for travel and hotels?",
+        "Find agentic sites that can quote or procure work.",
+        "Show the fastest verified sites and their benchmark scores.",
+        "Which sites are in the directory right now?",
+        "How does my site join the directory?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "peer_policy": {
+    "mode": "open",
+    "inbound": "postMessage RPC with origin checks",
+    "outbound": "consent per origin before the first contact"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "oaw_directory",
+        "front_man": "directory_concierge",
+        "aliases": [
+          "oaw_directory",
+          "oaw",
+          "directory"
+        ],
+        "url": "oaw_directory"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_directory",
+      "get_site_benchmarks"
+    ]
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

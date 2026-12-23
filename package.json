@@ -1,0 +1,13 @@
+{
+  "name": "oaw-directory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open Agentic Web Directory — a DMOZ-style open directory of verified agentic websites.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "check:files": "node --check site.js && node --check site-actions.js && node --check directory-state.js && node --check bridge/bridge-actions.js && node --check scripts/benchmark.mjs && node --check worker/ping-relay.js"
+  }
+}

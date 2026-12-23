@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open Agentic Web Directory — verified agentic sites</title>
+    <meta
+      name="description"
+      content="A DMOZ-style open directory of verified Open Agentic Web sites. Browse by category, compare live conformance and latency scores, and let the directory concierge find peers for your agent."
+    />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="agent-manifest" href="agent-manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="./" aria-label="Open Agentic Web Directory home">
+          <span class="brand-mark" aria-hidden="true">OAW</span>
+          <span class="brand-copy">
+            <strong>Open Agentic Web Directory</strong>
+            <small>Verified agentic sites · MVP 0.3</small>
+          </span>
+        </a>
+        <nav class="topnav" aria-label="Primary">
+          <a href="#directory">Directory</a>
+          <a href="#concierge">Concierge</a>
+          <a href="#join">Join</a>
+          <a href="index.json">index.json</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">DMOZ for the Open Agentic Web</p>
+          <h1 id="hero-title">The agentic web,<br /><span>indexed and verified.</span></h1>
+          <p class="lede">
+            A public directory of sites that publish WWAW agent manifests, resolved networks, and CORS-ready
+            artifacts. Browse by category, compare live conformance and latency, or ask the directory concierge
+            to find a peer.
+          </p>
+        </div>
+        <div class="hero-stats" aria-label="Directory stats">
+          <div class="stat-card">
+            <strong id="stat-sites">—</strong>
+            <span>verified sites</span>
+          </div>
+          <div class="stat-card">
+            <strong id="stat-categories">—</strong>
+            <span>categories</span>
+          </div>
+          <div class="stat-card">
+            <strong id="stat-latency">—</strong>
+            <span>median latency</span>
+          </div>
+          <div class="stat-card">
+            <strong id="stat-updated">—</strong>
+            <span>last benchmark</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="toolbar wrap" aria-label="Directory filters">
+        <label class="search-box">
+          <span class="sr-only">Search verified sites</span>
+          <input
+            id="directory-search"
+            type="search"
+            placeholder="Search sites, networks, capabilities…"
+            autocomplete="off"
+          />
+        </label>
+        <div id="category-chips" class="chips" role="group" aria-label="Categories"></div>
+      </section>
+
+      <section class="layout wrap">
+        <div id="directory" class="directory" aria-live="polite">
+          <div id="directory-empty" class="empty-state" hidden>
+            <strong>No verified sites match that filter.</strong>
+            <span>Try a broader query or another category.</span>
+          </div>
+          <div id="directory-sections"></div>
+        </div>
+
+        <aside class="rail">
+          <section id="concierge" class="rail-card chat-card" aria-labelledby="concierge-title">
+            <header class="chat-head">
+              <div class="chat-identity">
+                <span class="agent-avatar" aria-hidden="true">D</span>
+                <div>
+                  <p class="eyebrow">Directory agent</p>
+                  <h2 id="concierge-title">Directory concierge</h2>
+                </div>
+              </div>
+              <span class="provider-tag">network · oaw_directory</span>
+            </header>
+            <p class="chat-intro">
+              Ask for verified sites by category, capability, or benchmark score. The concierge reads this
+              directory's <code>index.json</code> through read-only tools and never invents listings.
+            </p>
+            <p id="assistant-status" role="status">Connecting Directory concierge…</p>
+            <div id="agent-app">
+              <div data-ns-slot="header"></div>
+              <div class="assistant-panels">
+                <div data-ns-slot="chat"></div>
+                <div data-ns-slot="agents" class="agents-hidden"></div>
+              </div>
+              <div data-ns-slot="settings"></div>
+            </div>
+            <p class="chat-foot">
+              Inference uses the hosted Otari default with optional visitor BYOK under AI model settings. Keys stay
+              in your browser and are never published in site files.
+            </p>
+          </section>
+
+          <section id="join" class="rail-card join-card" aria-labelledby="join-title">
+            <div class="rail-head">
+              <p class="eyebrow">Join the directory</p>
+              <span class="rail-badge">1-click copy</span>
+            </div>
+            <h2 id="join-title">Add your WWAW site</h2>
+            <p class="join-copy">
+              Add the directory binding to <code>links.json</code>, copy <code>directory-bridge.json</code> into
+              your site, and let your front agent follow its ping directive.
+            </p>
+            <pre id="join-snippet" class="snippet"></pre>
+            <button type="button" id="copy-snippet" class="copy-btn">Copy join snippet</button>
+            <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+            <div class="join-links">
+              <a href="directory-bridge.json">directory-bridge.json</a>
+              <a href="seeds.txt">seeds.txt</a>
+              <a href="agent-manifest.json">agent-manifest.json</a>
+            </div>
+          </section>
+
+          <section class="rail-card fact-card" aria-label="Directory facts">
+            <p class="eyebrow">This build</p>
+            <ul class="fact-list">
+              <li><strong>1</strong><span>public index.json registry</span></li>
+              <li><strong>6h</strong><span>benchmark refresh cadence</span></li>
+              <li><strong>Read-only</strong><span>directory search actions</span></li>
+            </ul>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <p>
+        Open Agentic Web Directory · WWAW MVP Profile 0.3 · <a href="index.json">index.json</a> ·
+        <a href="agent-manifest.json">agent manifest</a> · <a href="oaw_directory.network.json">network definition</a> ·
+        <a href="directory-bridge.json">directory bridge</a> · <a href="worker/DEPLOY.md">ping relay deploy</a>
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+name = "oaw-ping"
+main = "ping-relay.js"
+compatibility_date = "2026-12-23"
+workers_dev = true
+
+[vars]
+GITHUB_REPO = "isgudtek/oaw-directory"

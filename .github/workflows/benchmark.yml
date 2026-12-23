@@ -1,0 +1,46 @@
+name: Benchmark OAW directory sites
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [agent_ping]
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: benchmark-directory
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Audit and benchmark directory sites
+        run: node scripts/benchmark.mjs
+        env:
+          PING_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+
+      - name: Commit updated index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          if git diff --cached --quiet; then
+            echo "index.json unchanged"
+          else
+            git commit -m "chore: update directory index [skip ci]"
+            git push
+          fi
