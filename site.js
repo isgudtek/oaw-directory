@@ -96,6 +96,46 @@ function matches(site) {
   return terms.every((term) => haystack.includes(term));
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+
+function reliability(site) {
+  const verified = Date.parse(site.last_verified || "");
+  const age = Number.isFinite(verified) ? Date.now() - verified : Infinity;
+  const score = Number(site.conformance_score);
+  const latency = Number(site.latency_ms);
+  if (!site.cors_valid || !site.safety_passed || !(score >= 100) || age > 24 * HOUR_MS) {
+    return { tone: "red", label: "Attention" };
+  }
+  if (age > 12 * HOUR_MS || !Number.isFinite(latency) || latency > 1000) {
+    return { tone: "yellow", label: "Watching" };
+  }
+  return { tone: "green", label: "Reliable" };
+}
+
+function statusDot(tone) {
+  const dot = document.createElement("span");
+  dot.className = `status-dot ${tone}`;
+  dot.setAttribute("aria-hidden", "true");
+  return dot;
+}
+
+function statusBadge(site) {
+  const status = reliability(site);
+  const span = document.createElement("span");
+  span.className = `badge status-badge ${status.tone}`;
+  span.append(statusDot(status.tone), document.createTextNode(status.label));
+  return span;
+}
+
+function pingBadge(site) {
+  const count = Number(site.ping_count || 0);
+  const span = document.createElement("span");
+  span.className = "badge ping-badge";
+  if (count > 0) span.append(statusDot("green"));
+  span.append(document.createTextNode(`${count} ping${count === 1 ? "" : "s"}`));
+  return span;
+}
+
 function makeBadge(text, tone = "") {
   const span = document.createElement("span");
   span.className = `badge${tone ? ` ${tone}` : ""}`;
@@ -119,7 +159,12 @@ function siteCard(site) {
 
   const title = document.createElement("h3");
   title.className = "site-title";
-  title.textContent = displayName(site);
+  const titleLink = document.createElement("a");
+  titleLink.href = site.url;
+  titleLink.target = "_blank";
+  titleLink.rel = "noopener noreferrer";
+  titleLink.textContent = displayName(site);
+  title.append(titleLink);
 
   const description = document.createElement("p");
   description.className = "site-desc";
@@ -128,8 +173,9 @@ function siteCard(site) {
   const meta = document.createElement("div");
   meta.className = "site-meta";
   meta.append(
-    makeBadge(`${formatLatency(site.latency_ms)} latency`, "ok"),
-    makeBadge(`${site.ping_count} ping${site.ping_count === 1 ? "" : "s"}`),
+    statusBadge(site),
+    makeBadge(`${formatLatency(site.latency_ms)} latency`),
+    pingBadge(site),
   );
   if (site.cors_valid) meta.append(makeBadge("CORS ✓", "ok"));
   else meta.append(makeBadge("CORS missing", "warn"));
@@ -181,6 +227,8 @@ function renderDirectory() {
   const visible = allSites.filter(matches);
   empty.hidden = visible.length > 0;
   sections.replaceChildren();
+  const crumb = document.querySelector("#breadcrumb-category");
+  if (crumb) crumb.textContent = activeCategory === "All" ? "All sites" : activeCategory;
 
   const byCategory = new Map();
   for (const site of visible) {
@@ -222,6 +270,7 @@ function renderStats(index) {
     .filter((value) => Number.isFinite(value))
     .sort((left, right) => left - right);
   const median = latencies.length ? latencies[Math.floor(latencies.length / 2)] : null;
+  const totalPings = sites.reduce((sum, site) => sum + Number(site.ping_count || 0), 0);
   const set = (selector, value) => {
     const el = document.querySelector(selector);
     if (el) el.textContent = value;
@@ -230,6 +279,7 @@ function renderStats(index) {
   set("#stat-categories", String(categories.length));
   set("#stat-latency", median === null ? "—" : formatLatency(median));
   set("#stat-updated", index.updated_at ? formatDate(index.updated_at) : "—");
+  set("#stat-pings", String(totalPings));
 }
 
 async function loadDirectory() {
