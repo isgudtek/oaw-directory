@@ -27,9 +27,9 @@ A DMOZ-style public directory of verified **Open Agentic Web** sites, built for 
 
 ## Seeded sites (manual for now)
 
-The 10 source repositories were **not modified**. Their live site bases are listed in `seeds.txt` and were audited into `index.json` by `scripts/benchmark.mjs`:
+`isgudtek/job-procurement` is linked to the directory; the other 9 source repositories are **not modified yet**. All live site bases are listed in `seeds.txt` and were audited into `index.json` by `scripts/benchmark.mjs`:
 
-1. `isgudtek/job-procurement` — `https://isgudtek.github.io/job-procurement/`
+1. `isgudtek/job-procurement` — `https://isgudtek.github.io/job-procurement/` ✅ linked
 2. `isgudtek/openagentic-meridian` — `https://isgudtek.github.io/openagentic-meridian/`
 3. `isgudtek/openagentifier` — `https://isgudtek.github.io/openagentifier/`
 4. `isgudtek/databrokers1` — `https://isgudtek.github.io/databrokers1/`
