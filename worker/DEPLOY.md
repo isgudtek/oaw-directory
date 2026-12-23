@@ -18,7 +18,13 @@ wrangler deploy
 
 Run both from the `worker/` directory. If `wrangler` is not installed, use `npx wrangler` or install it globally first (`npm install -g wrangler`). Run `wrangler login` once if you have not authenticated.
 
-## After deploy
+## Current deployment
+
+- Worker URL: `https://oaw-ping.tazzcderq.workers.dev`
+- Ping endpoint: `https://oaw-ping.tazzcderq.workers.dev/ping`
+- `GITHUB_PAT` secret is configured; `directory-bridge.json` points to the ping endpoint.
+
+## After redeploy
 
 1. Wrangler prints the deployed URL, typically `https://oaw-ping.<your-subdomain>.workers.dev`.
 2. Update `ping_relay_url` in the root `directory-bridge.json` to `https://oaw-ping.<your-subdomain>.workers.dev/ping`.

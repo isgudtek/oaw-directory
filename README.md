@@ -62,16 +62,15 @@ npm start   # http://127.0.0.1:8080/
 
 ## Cloudflare Worker ping relay
 
-`wrangler` was not installed/authenticated in the build environment, so the worker is **not deployed yet**. `directory-bridge.json` currently uses the placeholder:
+Deployed and live:
 
 ```text
-https://oaw-ping.isgudtek.workers.dev/ping
+https://oaw-ping.tazzcderq.workers.dev/ping
 ```
 
-Deploy with the two commands in [`worker/DEPLOY.md`](worker/DEPLOY.md), then update `ping_relay_url` in `directory-bridge.json` to the deployed `workers.dev` URL.
+Health check: `https://oaw-ping.tazzcderq.workers.dev/health`. `directory-bridge.json` points to this deployed relay. The `GITHUB_PAT` secret is set on the Worker and forwards sanitized pings to `isgudtek/oaw-directory` via `repository_dispatch` (`agent_ping`). Redeploy steps remain in [`worker/DEPLOY.md`](worker/DEPLOY.md).
 
 ## Pending before the directory is fully wired to the network
 
-- Deploy the ping relay and replace the placeholder `ping_relay_url`.
-- Apply the per-repo updates in `PENDING-REPOS.md` (add `oaw_directory` to `links.json`, copy `directory-bridge.json`, ensure `allowed_peers`, append front-agent instructions).
+- Apply the per-repo updates in `PENDING-REPOS.md` (add `oaw_directory` to `links.json`, copy the finalized `directory-bridge.json`, ensure `allowed_peers`, append front-agent instructions).
 - After the source repos are updated, let the workflow re-benchmark; ping counts will begin accumulating from real peer traffic.

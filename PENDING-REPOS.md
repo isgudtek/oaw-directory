@@ -83,5 +83,5 @@ For each site: add the binding under its network in `links.json`, copy `director
 
 ## Worker reminder
 
-- `wrangler` is not installed/authenticated. Deploy `worker/ping-relay.js` per `worker/DEPLOY.md`, set the `GITHUB_PAT` secret (contents write on `isgudtek/oaw-directory`), then replace the placeholder `ping_relay_url` in `directory-bridge.json` (`https://oaw-ping.isgudtek.workers.dev/ping`) with the deployed `workers.dev` URL.
-- Copy the final `directory-bridge.json` (with the real relay URL) into the source repos when applying the updates above.
+- The ping relay is deployed at `https://oaw-ping.tazzcderq.workers.dev/ping` with `GITHUB_PAT` configured, and `directory-bridge.json` already points to it.
+- Copy the finalized `directory-bridge.json` into the source repos when applying the updates above.
