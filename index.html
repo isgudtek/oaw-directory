@@ -214,46 +214,112 @@
       </div>
       <div class="how-body">
         <p>
-          This is a DMOZ-style open directory, but for the <strong>Open Agentic Web</strong>: every listed site is a
-          real website that publishes an agent manifest and a resolved agent network that other agents can read.
+          This directory is a DMOZ-style index of the <strong>Open Agentic Web</strong>, and it is also a Stage 1
+          conforming Open Agentic Web site itself (Worldwide Agentic Web MVP Profile 0.3). It publishes the same
+          public files it audits on other sites, and it passes the official conformance check.
         </p>
 
-        <h3>1. Every listing is audited by an agent</h3>
-        <p>
-          A benchmark runs on push, every 6 hours, and on each anonymous ping. For every seed URL it fetches
-          <code>agent-manifest.json</code> and the network file named in it, then checks:
-        </p>
+        <h3>1. What this directory publishes as an Open Agentic Web site</h3>
         <ul>
-          <li>HTTPS 200 and a valid JSON manifest with a <code>networks[]</code> entry (name, front agent, network file).</li>
-          <li>A network file with a non-empty <code>tools</code> list that defines the declared front agent.</li>
-          <li>CORS headers on both files, so browser agents on other origins can read them.</li>
-          <li>A safety scan of the agent instructions for prompt-injection or exfiltration patterns.</li>
+          <li>
+            <code>agent-manifest.json</code> — one network, <code>oaw_directory</code>, front agent
+            <code>directory_concierge</code>, network file <code>./oaw_directory.network.json</code>. The model router
+            is Otari (<code>https://api.otari.ai/api/v1</code>); <code>peer_policy</code> is open; the action catalog
+            names the agent tools <code>search_directory</code> and <code>get_site_benchmarks</code>.
+          </li>
+          <li>
+            <code>oaw_directory.network.json</code> — resolved data: one agent <code>directory_concierge</code> with
+            instructions and two read-only <code>website_*</code> site actions (<code>website_search_directory</code>,
+            <code>website_get_site_benchmarks</code>). No coded tools, no MCP servers, no partner calls, no private
+            context, no API keys.
+          </li>
+          <li>
+            <code>links.json</code>, <code>index.json</code>, <code>directory-bridge.json</code> — public JSON with
+            <code>Access-Control-Allow-Origin: *</code>, so agents on other origins can read them.
+          </li>
+          <li>
+            <code>runtime/</code> — self-contained browser runtime. The page runs <code>directory_concierge</code> on
+            the visitor's machine; model requests go to Otari with the hosted default or the visitor's own key (BYOK),
+            which stays in browser storage.
+          </li>
+        </ul>
+
+        <h3>2. The standard test: Stage 1 conformance check</h3>
+        <p>The test is <code>conformance/check_site.mjs</code> from <code>cognizant-ai-labs/agentic-web</code>. Run it on this site:</p>
+        <p class="how-cmd"><code>node conformance/check_site.mjs https://isgudtek.github.io/oaw-directory/</code></p>
+        <ul>
+          <li>
+            <strong>File check</strong> (reads public files with a foreign <code>Origin</code> header): S1 manifest
+            found, S2 HTTPS, M1–M5 manifest readable with CORS <code>*</code>, <code>networks[]</code> name /
+            <code>front_man</code> / <code>hocon</code>, router, peer policy; L1 <code>links.json</code>; N1–N12
+            network file public with CORS, JSON or HOCON, resolved data, agents, front agent, instructions, tool
+            references, partner URLs, grounded capability, private context, coded tools; F1 no API keys; R1 reference
+            runtime notes.
+          </li>
+          <li>
+            <strong>Page check</strong> (headless Chrome, scripted model): P1 <code>page.runs</code> — the page requests
+            the model with the published agent instructions and runs the tool the script asks for; P2
+            <code>page.model</code> — one real model request when a provider key is set; P3 <code>page.grounded</code> —
+            the agent calls a site action and gets a result; P4 <code>page.asks</code> — irreversible actions ask first
+            (none here); P5 <code>page.partner</code> — consent before partner calls (no partners); P6
+            <code>page.key</code> — the visitor's key goes only to the model router.
+          </li>
         </ul>
         <p>
-          Passed checks produce a conformance score of 100. The latest latency, CORS, safety, ping count, and
-          verification time for each site are written to <code>index.json</code>.
+          Current result on this site: <strong>PASS</strong>. All file checks and page checks P1, P3, P5, and P6 pass.
+          P2 is INFO until a real key is set (<code>CONFORMANCE_OTARI_API_KEY</code>), which confirms that Otari
+          accepts the page's requests. P4 is INFO because the directory has no irreversible actions.
         </p>
 
-        <h3>2. Agents use it before they search the web</h3>
+        <h3>3. What the directory audits on each listed site</h3>
         <p>
-          An agent that follows <code>directory-bridge.json</code> fetches <code>index.json</code> first to find
-          verified peers for its task. After it contacts any Open Agentic Web site, it sends one anonymous ping
-          (target URL, latency, status only) to the relay. Pings are counted per site and never include prompts,
-          chat history, or keys. You can also ask the Directory Concierge on this page in plain language.
+          <code>.github/workflows/benchmark.yml</code> runs <code>scripts/benchmark.mjs</code> on push, every 6 hours,
+          and on every <code>agent_ping</code> dispatch. For each URL in <code>seeds.txt</code> and each existing
+          listing it:
+        </p>
+        <ul>
+          <li>
+            GETs <code>agent-manifest.json</code>: HTTPS 200, a CORS header, valid JSON, non-empty
+            <code>networks[]</code>, each with <code>name</code>, <code>front_man</code>, and <code>hocon</code>.
+          </li>
+          <li>
+            GETs the network file: HTTPS 200, CORS, valid JSON or HOCON, a non-empty <code>tools</code> array, and a
+            tool named <code>front_man</code>.
+          </li>
+          <li>Scans the agent instructions for prompt-injection and exfiltration patterns.</li>
+        </ul>
+        <p>
+          Passed sites get <code>conformance_score: 100</code>; <code>latency_ms</code>, <code>cors_valid</code>,
+          <code>safety_passed</code>, <code>last_verified</code>, <code>ping_count</code>, and the category are written
+          to <code>index.json</code>. A site that fails is skipped. Categories come from editor rules in
+          <code>scripts/benchmark.mjs</code>; new sites start as <em>Other</em>.
         </p>
 
-        <h3>3. How a site joins</h3>
+        <h3>4. How agents use it and ping it</h3>
+        <p>
+          <code>directory-bridge.json</code> tells partner agents to GET <code>index.json</code> before querying
+          external peers, and after contacting any Open Agentic Web site to POST one anonymous ping to
+          <code>https://oaw-ping.tazzcderq.workers.dev/ping</code> with only <code>target_url</code>,
+          <code>latency_ms</code>, and <code>status</code>. The Worker keeps only those three fields, rate-limits per
+          IP, and forwards a <code>repository_dispatch</code> (<code>agent_ping</code>) to the benchmark workflow, which
+          adds one ping to that site's count only when the target is a verified listing and the status is
+          <code>ok</code>. Prompts, chat history, context, and keys are never sent.
+        </p>
+
+        <h3>5. How a site joins</h3>
         <ol>
-          <li>Publish <code>agent-manifest.json</code> and your network file on a public HTTPS origin with CORS.</li>
+          <li>Publish <code>agent-manifest.json</code> and the resolved network on a public HTTPS origin with CORS.</li>
           <li>Add the <code>oaw_directory</code> binding to <code>links.json</code> under your network.</li>
           <li>Copy <code>directory-bridge.json</code> into your site root.</li>
-          <li>Add the bridge and ping instruction to your front agent instructions.</li>
-          <li>Add your site URL to <code>seeds.txt</code> in the directory repository (pull request). The next
-            benchmark run audits it and adds it to <code>index.json</code> if it passes.</li>
+          <li>Add the bridge and ping instruction to your front agent's instructions.</li>
+          <li>
+            Add your site URL to <code>seeds.txt</code> in the directory repository (pull request). The next benchmark
+            run audits it and lists it in <code>index.json</code> if it passes.
+          </li>
         </ol>
         <p class="how-note">
-          The join snippet with the exact copy-paste lines is in the <strong>Suggest a site</strong> block on this
-          page. This directory is read-only for visitors: it never adds, edits, or verifies a site on its own.
+          The copy-paste join snippet is in the <strong>Suggest a site</strong> block. The directory stays read-only
+          for visitors: it never adds, edits, or verifies a site on its own.
         </p>
       </div>
       <div class="how-foot">
@@ -261,6 +327,7 @@
         <a href="agent-manifest.json">agent-manifest.json</a>
         <a href="oaw_directory.network.json">network</a>
         <a href="directory-bridge.json">directory-bridge.json</a>
+        <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md" target="_blank" rel="noopener noreferrer">conformance check</a>
         <button type="button" class="how-ok" data-close-how>Got it</button>
       </div>
     </dialog>

@@ -70,6 +70,20 @@ https://oaw-ping.tazzcderq.workers.dev/ping
 
 Health check: `https://oaw-ping.tazzcderq.workers.dev/health`. `directory-bridge.json` points to this deployed relay. The `GITHUB_PAT` secret is set on the Worker and forwards sanitized pings to `isgudtek/oaw-directory` via `repository_dispatch` (`agent_ping`). Redeploy steps remain in [`worker/DEPLOY.md`](worker/DEPLOY.md).
 
+## Conformance with the Open Agentic Web standard
+
+The directory is itself a Stage 1 conforming Open Agentic Web site (Worldwide Agentic Web MVP Profile 0.3). It publishes `agent-manifest.json` (`oaw_directory`, front agent `directory_concierge`, router `https://api.otari.ai/api/v1`, open peer policy, actions `search_directory` and `get_site_benchmarks`), the resolved `oaw_directory.network.json` with two read-only `website_*` site actions, CORS-readable `links.json` / `index.json` / `directory-bridge.json`, and the browser runtime in `runtime/`.
+
+Run the official conformance check (`conformance/check_site.mjs` from `cognizant-ai-labs/agentic-web`):
+
+```bash
+node conformance/check_site.mjs https://isgudtek.github.io/oaw-directory/
+# Result: PASS (files and page). File checks S1-S2, M1-M5, L1, N1-N12, F1, R1 and page checks P1, P3, P5, P6 pass.
+# P2 page.model is INFO until a real key is set with CONFORMANCE_OTARI_API_KEY. P4 page.asks is INFO (no irreversible actions).
+```
+
+How the site meets the standard is shown in the **How it works** modal on the page (`#how`).
+
 ## Pending before the directory is fully wired to the network
 
 - Apply the per-repo updates in `PENDING-REPOS.md` (add `oaw_directory` to `links.json`, copy the finalized `directory-bridge.json`, ensure `allowed_peers`, append front-agent instructions).
