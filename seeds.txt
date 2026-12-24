@@ -22,3 +22,4 @@ https://isgudtek.github.io/proove/vendor-atelier/
 https://isgudtek.github.io/proove/vendor-northlight/
 https://isgudtek.github.io/proove/vendor-shady/
 https://aiworkboard.github.io/
+https://isgudtek.github.io/plant-doctor/
