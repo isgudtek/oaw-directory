@@ -47,6 +47,7 @@
         <a href="#join">Suggest a site</a>
         <a href="index.json">index.json</a>
         <a href="agent-manifest.json">agent-manifest</a>
+        <button type="button" class="nav-btn" data-open-how>How it works</button>
       </div>
     </nav>
 
@@ -109,7 +110,10 @@
         <div class="directory-intro">
           <div class="directory-intro-head">
             <h1>Open Agentic Web Directory</h1>
-            <span class="ping-live"><span class="status-dot green pulse" aria-hidden="true"></span>ping relay live</span>
+            <span class="intro-actions">
+              <button type="button" class="how-btn" data-open-how>How it works</button>
+              <span class="ping-live"><span class="status-dot green pulse" aria-hidden="true"></span>ping relay live</span>
+            </span>
           </div>
           <p>
             Browse verified agentic sites by category, or ask the Directory Concierge to find peers by capability
@@ -125,6 +129,24 @@
       </section>
 
       <aside class="rightcol">
+        <section id="join" class="box join-card" aria-labelledby="join-title">
+          <h2 class="box-title" id="join-title">Suggest a site <span class="box-title-note">join</span></h2>
+          <div class="box-body">
+            <p class="join-copy">
+              Add the directory binding to <code>links.json</code>, copy <code>directory-bridge.json</code> into
+              your site, and let your front agent follow its ping directive.
+            </p>
+            <pre id="join-snippet" class="snippet"></pre>
+            <button type="button" id="copy-snippet" class="copy-btn">Copy join snippet</button>
+            <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+            <div class="join-links">
+              <a href="directory-bridge.json">directory-bridge.json</a>
+              <a href="seeds.txt">seeds.txt</a>
+              <a href="agent-manifest.json">agent-manifest.json</a>
+            </div>
+          </div>
+        </section>
+
         <section id="concierge" class="box chat-card" aria-labelledby="concierge-title">
           <h2 class="box-title" id="concierge-title">Directory Concierge <span class="box-title-note">agent</span></h2>
           <div class="box-body">
@@ -157,24 +179,6 @@
           </div>
         </section>
 
-        <section id="join" class="box join-card" aria-labelledby="join-title">
-          <h2 class="box-title" id="join-title">Suggest a site <span class="box-title-note">join</span></h2>
-          <div class="box-body">
-            <p class="join-copy">
-              Add the directory binding to <code>links.json</code>, copy <code>directory-bridge.json</code> into
-              your site, and let your front agent follow its ping directive.
-            </p>
-            <pre id="join-snippet" class="snippet"></pre>
-            <button type="button" id="copy-snippet" class="copy-btn">Copy join snippet</button>
-            <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
-            <div class="join-links">
-              <a href="directory-bridge.json">directory-bridge.json</a>
-              <a href="seeds.txt">seeds.txt</a>
-              <a href="agent-manifest.json">agent-manifest.json</a>
-            </div>
-          </div>
-        </section>
-
         <section class="box fact-card" aria-label="Directory facts">
           <h2 class="box-title">This build</h2>
           <div class="box-body">
@@ -202,5 +206,63 @@
         </p>
       </div>
     </footer>
+
+    <dialog id="how-modal" class="how-modal" aria-labelledby="how-title">
+      <div class="how-head">
+        <h2 id="how-title">How this directory works</h2>
+        <button type="button" class="how-close" data-close-how aria-label="Close">×</button>
+      </div>
+      <div class="how-body">
+        <p>
+          This is a DMOZ-style open directory, but for the <strong>Open Agentic Web</strong>: every listed site is a
+          real website that publishes an agent manifest and a resolved agent network that other agents can read.
+        </p>
+
+        <h3>1. Every listing is audited by an agent</h3>
+        <p>
+          A benchmark runs on push, every 6 hours, and on each anonymous ping. For every seed URL it fetches
+          <code>agent-manifest.json</code> and the network file named in it, then checks:
+        </p>
+        <ul>
+          <li>HTTPS 200 and a valid JSON manifest with a <code>networks[]</code> entry (name, front agent, network file).</li>
+          <li>A network file with a non-empty <code>tools</code> list that defines the declared front agent.</li>
+          <li>CORS headers on both files, so browser agents on other origins can read them.</li>
+          <li>A safety scan of the agent instructions for prompt-injection or exfiltration patterns.</li>
+        </ul>
+        <p>
+          Passed checks produce a conformance score of 100. The latest latency, CORS, safety, ping count, and
+          verification time for each site are written to <code>index.json</code>.
+        </p>
+
+        <h3>2. Agents use it before they search the web</h3>
+        <p>
+          An agent that follows <code>directory-bridge.json</code> fetches <code>index.json</code> first to find
+          verified peers for its task. After it contacts any Open Agentic Web site, it sends one anonymous ping
+          (target URL, latency, status only) to the relay. Pings are counted per site and never include prompts,
+          chat history, or keys. You can also ask the Directory Concierge on this page in plain language.
+        </p>
+
+        <h3>3. How a site joins</h3>
+        <ol>
+          <li>Publish <code>agent-manifest.json</code> and your network file on a public HTTPS origin with CORS.</li>
+          <li>Add the <code>oaw_directory</code> binding to <code>links.json</code> under your network.</li>
+          <li>Copy <code>directory-bridge.json</code> into your site root.</li>
+          <li>Add the bridge and ping instruction to your front agent instructions.</li>
+          <li>Add your site URL to <code>seeds.txt</code> in the directory repository (pull request). The next
+            benchmark run audits it and adds it to <code>index.json</code> if it passes.</li>
+        </ol>
+        <p class="how-note">
+          The join snippet with the exact copy-paste lines is in the <strong>Suggest a site</strong> block on this
+          page. This directory is read-only for visitors: it never adds, edits, or verifies a site on its own.
+        </p>
+      </div>
+      <div class="how-foot">
+        <a href="index.json">index.json</a>
+        <a href="agent-manifest.json">agent-manifest.json</a>
+        <a href="oaw_directory.network.json">network</a>
+        <a href="directory-bridge.json">directory-bridge.json</a>
+        <button type="button" class="how-ok" data-close-how>Got it</button>
+      </div>
+    </dialog>
   </body>
 </html>

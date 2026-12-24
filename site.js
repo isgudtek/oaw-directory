@@ -363,6 +363,29 @@ async function startConcierge() {
   }
 }
 
+function bindHowItWorks() {
+  const modal = document.querySelector("#how-modal");
+  if (!modal) return;
+  const openModal = () => {
+    if (typeof modal.showModal === "function") modal.showModal();
+    else modal.setAttribute("open", "");
+  };
+  const closeModal = () => {
+    if (typeof modal.close === "function") modal.close();
+    else modal.removeAttribute("open");
+  };
+  document.querySelectorAll("[data-open-how]").forEach((trigger) => {
+    trigger.addEventListener("click", openModal);
+  });
+  document.querySelectorAll("[data-close-how]").forEach((button) => {
+    button.addEventListener("click", closeModal);
+  });
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  if (location.hash === "#how") openModal();
+}
+
 function bindSearch() {
   const input = document.querySelector("#directory-search");
   if (!input) return;
@@ -374,5 +397,6 @@ function bindSearch() {
 
 bindSearch();
 bindCopy();
+bindHowItWorks();
 loadDirectory();
 startConcierge();
