@@ -1,19 +1,35 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { NOT_CATEGORIZED, classifySite, loadTaxonomy, taxonomyPaths } from "./classify.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SEEDS_FILE = resolve(ROOT, "seeds.txt");
 const INDEX_FILE = resolve(ROOT, "index.json");
+const TAXONOMY_FILE = resolve(ROOT, "taxonomy.json");
 const FETCH_TIMEOUT_MS = 12000;
+const ALLOW_AI_CLASSIFY = process.env.CLASSIFY_AI !== "off";
 
+// Editor rules win over automatic classification. Each value is [top, sub]
+// and must exist in taxonomy.json. First matching pattern wins.
 const CATEGORY_RULES = [
-  [/job-procurement|aiworkboard/i, "Jobs & Procurement"],
-  [/openagentic-meridian|open-agentic-hotels/i, "Travel & Hospitality"],
-  [/open-agentic-devices/i, "Devices & Infrastructure"],
-  [/open-agentic-diorama|proove/i, "Marketplaces & Commerce"],
-  [/databrokers1/i, "Data & Valuation"],
-  [/openagentifier/i, "Developer Tools"],
+  [/job-procurement/i, ["Business & Work", "Procurement & Sourcing"]],
+  [/aiworkboard/i, ["Business & Work", "Jobs & Recruiting"]],
+  [/openagentic-meridian/i, ["Travel & Hospitality", "Hotels & Stays"]],
+  [/open-agentic-hotels\/booking-hub/i, ["Travel & Hospitality", "Booking Hubs"]],
+  [/open-agentic-hotels/i, ["Travel & Hospitality", "Hotels & Stays"]],
+  [/open-agentic-devices\/device-hub/i, ["Devices & Infrastructure", "Leasing Hubs"]],
+  [/open-agentic-devices\/northwing-ops/i, ["Devices & Infrastructure", "Fleet Operations"]],
+  [/open-agentic-devices/i, ["Devices & Infrastructure", "Equipment Leasing"]],
+  [/open-agentic-diorama[^/]*\/buyer-hub/i, ["Marketplaces & Commerce", "Procurement Hubs"]],
+  [/proove\/hub/i, ["Marketplaces & Commerce", "Procurement Hubs"]],
+  [/proove\/vendor-/i, ["Marketplaces & Commerce", "Artifact Vendors"]],
+  [/proove\/registry/i, ["Marketplaces & Commerce", "Registries & Verification"]],
+  [/open-agentic-diorama|proove/i, ["Marketplaces & Commerce", "Custom Fabrication"]],
+  [/databrokers1/i, ["Data & AI", "Company Data Valuation"]],
+  [/openagentifier/i, ["Developer Tools", "Site Agentification"]],
+  [/plant-doctor/i, ["Home & Garden", "Houseplants & Gardening"]],
+  [/tidepool-mock/i, ["Science & Nature", "Weather & Tides"]],
 ];
 
 const INJECTION_PATTERNS = [
@@ -40,12 +56,32 @@ function normalizeUrl(value) {
   }
 }
 
-function categoryFor(url, existing) {
-  if (existing?.category) return existing.category;
-  for (const [pattern, category] of CATEGORY_RULES) {
-    if (pattern.test(url)) return category;
+async function categoryFor(url, existing, info, taxonomy, validPaths) {
+  const notCategorized = taxonomy.not_categorized || NOT_CATEGORIZED;
+  const isKnown = (path) => validPaths.size === 0 || validPaths.has(path.join("/"));
+
+  for (const [pattern, path] of CATEGORY_RULES) {
+    if (pattern.test(url) && isKnown(path)) return { path, method: "editor-rules" };
   }
-  return "Other";
+
+  const kept = Array.isArray(existing?.category_path) && existing.category_path.length
+    ? existing.category_path
+    : existing?.category
+      ? [existing.category]
+      : [];
+  if (kept.length && kept[0] !== notCategorized && kept[0] !== "Other" && isKnown(kept)) {
+    return { path: kept, method: existing?.classified_by || "kept" };
+  }
+
+  const classified = await classifySite(info, taxonomy, { allowAI: ALLOW_AI_CLASSIFY });
+  const path = classified.path;
+  if (path.length > 1 && !isKnown(path)) {
+    return { path: isKnown([path[0]]) ? [path[0]] : [notCategorized], method: classified.method };
+  }
+  if (path.length === 1 && path[0] !== notCategorized && !isKnown(path)) {
+    return { path: [notCategorized], method: classified.method };
+  }
+  return classified;
 }
 
 async function readSeeds() {
@@ -125,7 +161,7 @@ function isHoconNetwork(text) {
   return /\btools\s*[=:]\s*\[/.test(text) && /\b(?:name|function)\s*[=:]/.test(text);
 }
 
-async function auditSite(rawUrl, existing, ping) {
+async function auditSite(rawUrl, existing, ping, taxonomy, validPaths) {
   const url = normalizeUrl(rawUrl);
   if (!url) return { ok: false, reason: "not an https URL" };
 
@@ -211,13 +247,28 @@ async function auditSite(rawUrl, existing, ping) {
   const pingIncrement = ping && ping.status === "ok" && ping.target === url ? 1 : 0;
   const pingCount = Number(existing?.ping_count || 0) + pingIncrement;
 
+  const category = await categoryFor(
+    url,
+    existing,
+    {
+      url,
+      network_name: primary.network.name,
+      front_man: primary.network.front_man,
+      description,
+    },
+    taxonomy,
+    validPaths,
+  );
+
   return {
     ok: true,
     site: {
       url,
       network_name: primary.network.name,
       front_man: primary.network.front_man,
-      category: categoryFor(url, existing),
+      category: category.path[0],
+      category_path: category.path,
+      classified_by: category.method,
       description,
       conformance_score: 100,
       latency_ms: Math.max(0, Math.round(manifestFetch.latencyMs)),
@@ -233,6 +284,8 @@ async function main() {
   const seeds = await readSeeds();
   const existingSites = await readExistingIndex();
   const existingByUrl = new Map(existingSites.map((site) => [normalizeUrl(site.url), site]));
+  const taxonomy = await loadTaxonomy(TAXONOMY_FILE);
+  const validPaths = taxonomyPaths(taxonomy);
   const ping = incomingPing();
 
   const candidates = [];
@@ -246,7 +299,10 @@ async function main() {
 
   const sites = [];
   for (const url of candidates) {
-    const result = await auditSite(url, existingByUrl.get(url), ping);
+    const result = await auditSite(url, existingByUrl.get(url), ping, taxonomy, validPaths);
+    if (result.ok && result.site.classified_by === "unclassified") {
+      console.warn(`UNCATEGORIZED ${url}: listed as ${result.site.category}`);
+    }
     if (!result.ok) {
       console.warn(`SKIP ${url}: ${result.reason}`);
       continue;

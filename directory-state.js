@@ -34,7 +34,7 @@ function siteView(site) {
     url: site.url,
     network_name: site.network_name,
     front_man: site.front_man,
-    category: site.category || "Other",
+    category: site.category || "Not Yet Categorized",
     description: site.description || "",
     conformance_score: site.conformance_score,
     latency_ms: site.latency_ms,

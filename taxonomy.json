@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "updated": "2026-12-24",
+  "description": "Editor-curated DMOZ-style taxonomy for the Open Agentic Web Directory. Each site in index.json has a category_path that starts with one of these top categories. Editor rules in scripts/benchmark.mjs win; sites with no rule are classified by scripts/classify.mjs (keywords, then optional Cloudflare Workers AI when CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are set). Sites that still do not match are listed as Not Yet Categorized.",
+  "not_categorized": "Not Yet Categorized",
+  "categories": [
+    {
+      "name": "Business & Work",
+      "description": "Agents that help businesses buy services, source suppliers, hire, and support customers.",
+      "keywords": ["business", "b2b", "workflow", "invoice", "crm", "enterprise"],
+      "children": [
+        {
+          "name": "Procurement & Sourcing",
+          "description": "Buyer-side agents that collect a brief, find suppliers, compare quotes, and help approve an order.",
+          "keywords": ["procurement", "sourcing", "rfq", "supplier", "suppliers", "buyer", "purchase", "solicitation", "quotes"]
+        },
+        {
+          "name": "Jobs & Recruiting",
+          "description": "Agents that answer questions about open jobs, remote work, hiring, and pay.",
+          "keywords": ["job", "jobs", "hiring", "recruit", "recruiting", "vacancy", "remote work", "resume", "talent", "apply link", "job board"]
+        },
+        {
+          "name": "Customer Support",
+          "description": "Agents that answer customer questions, handle tickets, and guide returns or refunds.",
+          "keywords": ["customer support", "help desk", "support ticket", "returns", "refund", "faq bot"]
+        }
+      ]
+    },
+    {
+      "name": "Travel & Hospitality",
+      "description": "Agents for booking, quoting, and negotiating stays, trips, and activities.",
+      "keywords": ["travel", "trip", "hospitality", "reservation", "booking", "itinerary"],
+      "children": [
+        {
+          "name": "Hotels & Stays",
+          "description": "Individual hotels, lodges, and stays that quote and book rooms.",
+          "keywords": ["hotel", "stay", "stays", "room", "lodge", "inn", "guest", "nights", "check in"]
+        },
+        {
+          "name": "Booking Hubs",
+          "description": "Trip-level agents that discover hotels and compare stay quotes for a visitor.",
+          "keywords": ["booking hub", "trip request", "compare stay", "hotel discovery", "rate negotiation", "approved booking"]
+        },
+        {
+          "name": "Tours & Activities",
+          "description": "Agents that book tours, tickets, museums, and local activities.",
+          "keywords": ["tour", "tours", "activity", "activities", "museum", "ticket", "sightseeing", "guided"]
+        }
+      ]
+    },
+    {
+      "name": "Devices & Infrastructure",
+      "description": "Agents that lease, schedule, and operate physical devices, equipment, gates, ovens, and fleets.",
+      "keywords": ["device", "devices", "equipment", "hardware", "infrastructure", "machine", "sensor"],
+      "children": [
+        {
+          "name": "Leasing Hubs",
+          "description": "Agents that discover devices and operators and compare lease quotes.",
+          "keywords": ["leasing hub", "lease directory", "device hub", "compare lease", "lease quotes", "discover devices"]
+        },
+        {
+          "name": "Equipment Leasing",
+          "description": "Single-device agents that quote, negotiate, hold, and release lease windows.",
+          "keywords": ["floorbot", "gate lock", "gate lease", "lab oven", "oven lease", "equipment lease", "geofence", "lease window", "hold and release"]
+        },
+        {
+          "name": "Fleet Operations",
+          "description": "Agents that lease and dispatch units from an operator fleet roster.",
+          "keywords": ["fleet", "dispatch", "dispatcher", "roster", "operators", "vehicles", "drone"]
+        }
+      ]
+    },
+    {
+      "name": "Marketplaces & Commerce",
+      "description": "Agents that match buyers and sellers for goods, artifacts, custom builds, registries, and retail.",
+      "keywords": ["marketplace", "vendor", "sell", "commerce", "order", "store", "shop"],
+      "children": [
+        {
+          "name": "Procurement Hubs",
+          "description": "Commission and request hubs that move a request from RFQ to approved order.",
+          "keywords": ["commission", "request for quote", "buyer hub", "supplier discovery", "quote negotiation", "approved order", "procurement hub"]
+        },
+        {
+          "name": "Artifact Vendors",
+          "description": "Vendor agents that prove possession, negotiate, and sell certified artifacts.",
+          "keywords": ["artifact", "artifacts", "provenance", "certified", "collectible", "possession", "vendor agent", "curator"]
+        },
+        {
+          "name": "Custom Fabrication",
+          "description": "Studios that design, quote, negotiate, and fabricate custom pieces.",
+          "keywords": ["custom", "fabrication", "fabricate", "diorama", "dioramas", "studio", "made to order", "handmade"]
+        },
+        {
+          "name": "Registries & Verification",
+          "description": "Registry agents that hold keys, run custody checks, and record ownership transfers.",
+          "keywords": ["registry", "verification key", "custody", "ownership transfer", "certificate"]
+        },
+        {
+          "name": "Retail & Shopping",
+          "description": "Agents that help shoppers compare products, prices, and offers.",
+          "keywords": ["retail", "shopping", "product catalogue", "catalog", "cart", "checkout", "coupon", "deals"]
+        }
+      ]
+    },
+    {
+      "name": "Data & AI",
+      "description": "Agents that price, license, annotate, and evaluate data, models, and AI systems.",
+      "keywords": ["data", "dataset", "datasets", "ai", "model", "models", "llm", "annotation", "valuation"],
+      "children": [
+        {
+          "name": "Company Data Valuation",
+          "description": "Agents that price a company's data, compare licensing programs, and return seller checklists.",
+          "keywords": ["data valuation", "company data", "data asset", "licensing program", "seller checklist", "data worth"]
+        },
+        {
+          "name": "Datasets & Annotation",
+          "description": "Agents that find, license, or collect datasets and training data.",
+          "keywords": ["training data", "data annotation", "labeling", "corpus", "benchmark data", "data licensing", "dataset search"]
+        },
+        {
+          "name": "AI Models & Agents",
+          "description": "Agents that compare, test, or run AI models, prompts, and agent tools.",
+          "keywords": ["inference", "fine tune", "fine-tuning", "prompt", "embedding", "agent platform", "model compare", "evaluation"]
+        }
+      ]
+    },
+    {
+      "name": "Developer Tools",
+      "description": "Agents and tools that help developers build, test, deploy, and agentify websites and software.",
+      "keywords": ["developer", "developers", "code", "software", "build tool", "deployment"],
+      "children": [
+        {
+          "name": "Site Agentification",
+          "description": "Agents that analyze a site, generate an agent overlay, and verify the result.",
+          "keywords": ["agentify", "agentification", "agent manifest", "overlay", "analyze site", "generate overlay", "verify site", "agentic web"]
+        },
+        {
+          "name": "APIs & SDKs",
+          "description": "Agents that help with API calls, SDKs, libraries, and integrations.",
+          "keywords": ["api", "apis", "sdk", "library", "endpoint", "webhook", "open source", "integration"]
+        },
+        {
+          "name": "Hosting & Deployment",
+          "description": "Agents that help with hosting, static sites, domains, CDNs, and CI.",
+          "keywords": ["hosting", "deploy", "static site", "cdn", "domain name", "ci cd", "github pages", "surge"]
+        }
+      ]
+    },
+    {
+      "name": "Home & Garden",
+      "description": "Agents for houseplants, gardens, home improvement, and household services.",
+      "keywords": ["home", "garden", "household", "interior"],
+      "children": [
+        {
+          "name": "Houseplants & Gardening",
+          "description": "Agents that help choose, water, feed, and diagnose houseplants and garden plants.",
+          "keywords": ["houseplant", "houseplants", "plant", "plants", "leaf", "leaves", "watering", "soil", "fertilizer", "pruning", "seed", "garden", "gardening"]
+        },
+        {
+          "name": "Home Improvement",
+          "description": "Agents that help with repair, renovation, and DIY projects.",
+          "keywords": ["renovation", "repair", "paint", "plumbing", "contractor", "diy", "flooring"]
+        },
+        {
+          "name": "Household Services",
+          "description": "Agents that book cleaning, laundry, moving, and pest control.",
+          "keywords": ["cleaning", "maid", "laundry", "pest control", "moving", "handyman"]
+        }
+      ]
+    },
+    {
+      "name": "Finance & Legal",
+      "description": "Agents for payments, personal finance, accounting, and legal services.",
+      "keywords": ["finance", "financial", "money", "bank", "tax", "legal", "contract", "insurance"],
+      "children": [
+        {
+          "name": "Payments & Billing",
+          "description": "Agents that help with payments, invoices, billing, and payouts.",
+          "keywords": ["payment", "payments", "billing", "invoice", "subscription", "payout", "merchant"]
+        },
+        {
+          "name": "Personal Finance",
+          "description": "Agents that help with budgeting, saving, credit, and investing.",
+          "keywords": ["budget", "savings", "credit score", "mortgage", "loan", "investing", "portfolio"]
+        },
+        {
+          "name": "Legal Services",
+          "description": "Agents that explain contracts, compliance, and legal processes.",
+          "keywords": ["lawyer", "legal", "compliance", "gdpr", "terms", "contract", "attorney", "law firm"]
+        }
+      ]
+    },
+    {
+      "name": "Health & Wellness",
+      "description": "Agents for fitness, nutrition, medical care, and mental wellbeing.",
+      "keywords": ["health", "wellness", "medical", "care"],
+      "children": [
+        {
+          "name": "Fitness & Nutrition",
+          "description": "Agents that build workouts, meal plans, and nutrition advice.",
+          "keywords": ["workout", "fitness", "gym", "training plan", "diet", "calories", "meal plan", "nutrition"]
+        },
+        {
+          "name": "Medical & Care",
+          "description": "Agents that explain symptoms, medications, and care appointments.",
+          "keywords": ["doctor", "clinic", "symptom", "symptoms", "medication", "appointment", "patient", "dentist"]
+        },
+        {
+          "name": "Mental Wellbeing",
+          "description": "Agents that support mindfulness, journaling, and stress management.",
+          "keywords": ["meditation", "mindfulness", "therapy", "stress", "mood", "journaling", "sleep"]
+        }
+      ]
+    },
+    {
+      "name": "Food & Drink",
+      "description": "Agents for cooking, recipes, restaurants, and drinks.",
+      "keywords": ["food", "drink", "drinks", "kitchen", "coffee"],
+      "children": [
+        {
+          "name": "Cooking & Recipes",
+          "description": "Agents that suggest recipes, ingredients, and cooking steps.",
+          "keywords": ["recipe", "recipes", "ingredient", "ingredients", "meal", "bake", "baking", "cook", "pantry"]
+        },
+        {
+          "name": "Restaurants & Cafes",
+          "description": "Agents that help find, book, and review places to eat and drink.",
+          "keywords": ["restaurant", "restaurants", "cafe", "menu", "reserve a table", "dining", "brunch", "bar"]
+        }
+      ]
+    },
+    {
+      "name": "Education & Learning",
+      "description": "Agents for courses, tutoring, languages, and reference research.",
+      "keywords": ["education", "learning", "school", "study", "exam", "student"],
+      "children": [
+        {
+          "name": "Courses & Tutoring",
+          "description": "Agents that find courses, plan lessons, and tutor students.",
+          "keywords": ["course", "courses", "lesson", "tutor", "tutoring", "curriculum", "classroom", "homework"]
+        },
+        {
+          "name": "Language Learning",
+          "description": "Agents that practice vocabulary, grammar, and translation.",
+          "keywords": ["language", "translation", "translate", "vocabulary", "grammar", "fluent", "flashcards"]
+        },
+        {
+          "name": "Research & Reference",
+          "description": "Agents that answer reference questions and help with research.",
+          "keywords": ["encyclopedia", "reference", "research", "paper", "citation", "library", "wiki"]
+        }
+      ]
+    },
+    {
+      "name": "Science & Nature",
+      "description": "Agents for weather, tides, outdoors, environment, and climate.",
+      "keywords": ["science", "nature", "environment", "climate", "outdoors"],
+      "children": [
+        {
+          "name": "Weather & Tides",
+          "description": "Agents that report weather, forecasts, tides, and marine conditions.",
+          "keywords": ["weather", "forecast", "tide", "tides", "tide clock", "surf", "marine", "storm", "rain", "temperature"]
+        },
+        {
+          "name": "Environment & Climate",
+          "description": "Agents that explain climate, energy, recycling, and ecology.",
+          "keywords": ["climate", "carbon", "recycling", "emissions", "energy", "ecology", "biodiversity"]
+        }
+      ]
+    },
+    {
+      "name": "Lifestyle & Entertainment",
+      "description": "Agents for arts, media, games, hobbies, and pets.",
+      "keywords": ["lifestyle", "entertainment", "hobby", "hobbies"],
+      "children": [
+        {
+          "name": "Arts & Culture",
+          "description": "Agents for art, books, film, music, and culture.",
+          "keywords": ["art", "painting", "film", "music", "book", "books", "culture", "theatre"]
+        },
+        {
+          "name": "Games & Media",
+          "description": "Agents for games, esports, streaming, podcasts, and news media.",
+          "keywords": ["game", "games", "esports", "streaming", "podcast", "media", "video game"]
+        },
+        {
+          "name": "Pets & Animals",
+          "description": "Agents for pet care, adoption, and animal advice.",
+          "keywords": ["pet", "pets", "dog", "cat", "vet", "animal", "adoption", "aquarium"]
+        }
+      ]
+    }
+  ]
+}

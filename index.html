@@ -291,8 +291,15 @@
         <p>
           Passed sites get <code>conformance_score: 100</code>; <code>latency_ms</code>, <code>cors_valid</code>,
           <code>safety_passed</code>, <code>last_verified</code>, <code>ping_count</code>, and the category are written
-          to <code>index.json</code>. A site that fails is skipped. Categories come from editor rules in
-          <code>scripts/benchmark.mjs</code>; new sites start as <em>Other</em>.
+          to <code>index.json</code>. A site that fails is skipped.
+        </p>
+        <p>
+          Categories come from the editor-curated <code>taxonomy.json</code> (13 top categories, 39 subcategories) and
+          the editor rules in <code>scripts/benchmark.mjs</code>. A site with no rule is classified by
+          <code>scripts/classify.mjs</code>: first by whole-word keywords from the taxonomy (free, deterministic), then
+          by Cloudflare Workers AI when <code>CLOUDFLARE_ACCOUNT_ID</code> and <code>CLOUDFLARE_API_TOKEN</code> are set
+          as repository secrets, and finally as <em>Not Yet Categorized</em>. The same 6-hour run re-sorts the
+          uncategorized sites, so new listings do not stay uncategorized.
         </p>
 
         <h3>4. How agents use it and ping it</h3>
@@ -327,6 +334,7 @@
         <a href="agent-manifest.json">agent-manifest.json</a>
         <a href="oaw_directory.network.json">network</a>
         <a href="directory-bridge.json">directory-bridge.json</a>
+        <a href="taxonomy.json">taxonomy.json</a>
         <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md" target="_blank" rel="noopener noreferrer">conformance check</a>
         <button type="button" class="how-ok" data-close-how>Got it</button>
       </div>

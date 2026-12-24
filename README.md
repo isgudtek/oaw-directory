@@ -18,8 +18,10 @@ A DMOZ-style public directory of verified **Open Agentic Web** sites, built for 
 | `site-actions.js` / `directory-state.js` | Read-only directory search and benchmark actions |
 | `bridge/` | Cross-site action bridge sharing the read-only directory actions |
 | `runtime/` | Browser runtime (copied from the agentic-web reference runtime; Apache-2.0 license retained) |
-| `seeds.txt` | Manually seeded list of the 24 live WWAW site bases across the 10 source repositories |
-| `index.json` | Generated registry of verified sites with conformance, latency, CORS, safety, and ping data |
+| `seeds.txt` | Manually seeded list of the live WWAW site bases across the source repositories |
+| `taxonomy.json` | Editor-curated DMOZ-style taxonomy: 13 top categories, 39 subcategories, descriptions, and classifier keywords |
+| `scripts/classify.mjs` | Classifier for sites with no editor rule: whole-word keywords, then optional Cloudflare Workers AI, else **Not Yet Categorized** |
+| `index.json` | Generated registry of verified sites with category, category_path, conformance, latency, CORS, safety, and ping data |
 | `directory-bridge.json` | Drop-in bridge for WWAW sites with mandatory discovery + anonymous ping directives |
 | `scripts/benchmark.mjs` | Node 22 audit/benchmark script |
 | `.github/workflows/benchmark.yml` | CI: runs on push, 6-hour cron, and `repository_dispatch: agent_ping` |
@@ -83,6 +85,19 @@ node conformance/check_site.mjs https://isgudtek.github.io/oaw-directory/
 ```
 
 How the site meets the standard is shown in the **How it works** modal on the page (`#how`).
+
+## Taxonomy and automatic classification
+
+Every listing carries `category` (top level), `category_path` (array, e.g. `["Travel & Hospitality", "Hotels & Stays"]`), and `classified_by` (`editor-rules`, `keywords`, `workers-ai`, or `unclassified`).
+
+Classification order in each benchmark run (on push, every 6 hours, and on each ping):
+
+1. **Editor rules** in `scripts/benchmark.mjs` (`CATEGORY_RULES`) win. Add a rule to pin a site.
+2. **Keywords** from `taxonomy.json` (`scripts/classify.mjs`). Whole-word scoring over URL, network name, front agent, and description. Free forever, no API.
+3. **Cloudflare Workers AI** (`@cf/meta/llama-3.1-8b-instruct-fp8-fast`) when `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are set as repository secrets. Free allocation: 10,000 Neurons per day. Set `CLASSIFY_AI=off` in the job env to disable it.
+4. Otherwise the site is listed as **Not Yet Categorized**. The next 6-hour run tries again.
+
+To enable the AI step, add two repository secrets (Settings → Secrets and variables → Actions): `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` with the `Workers AI: Read` permission. No other change is needed.
 
 ## Pending before the directory is fully wired to the network
 

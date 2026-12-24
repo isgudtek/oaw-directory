@@ -32,6 +32,10 @@ jobs:
         run: node scripts/benchmark.mjs
         env:
           PING_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+          # Optional: enables Workers AI classification for sites with no keyword match.
+          # Leave the secrets unset to use the free keyword classifier only.
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
       - name: Commit updated index
         run: |

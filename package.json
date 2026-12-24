@@ -8,6 +8,6 @@
   "scripts": {
     "start": "node serve.mjs",
     "benchmark": "node scripts/benchmark.mjs",
-    "check:files": "node --check site.js && node --check site-actions.js && node --check directory-state.js && node --check bridge/bridge-actions.js && node --check scripts/benchmark.mjs && node --check worker/ping-relay.js"
+    "check:files": "node --check site.js && node --check site-actions.js && node --check directory-state.js && node --check bridge/bridge-actions.js && node --check scripts/benchmark.mjs && node --check scripts/classify.mjs && node --check worker/ping-relay.js"
   }
 }

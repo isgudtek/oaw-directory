@@ -232,7 +232,7 @@ function renderDirectory() {
 
   const byCategory = new Map();
   for (const site of visible) {
-    const category = site.category || "Other";
+    const category = site.category || "Not Yet Categorized";
     if (!byCategory.has(category)) byCategory.set(category, []);
     byCategory.get(category).push(site);
   }
@@ -254,7 +254,7 @@ function renderDirectory() {
   }
 
   const activeChip = document.querySelector("#category-chips .chip.is-active");
-  if (!activeChip) renderChips([...new Set(allSites.map((site) => site.category || "Other"))].sort());
+  if (!activeChip) renderChips([...new Set(allSites.map((site) => site.category || "Not Yet Categorized"))].sort());
   else {
     document.querySelectorAll("#category-chips .chip").forEach((chip) => {
       chip.classList.toggle("is-active", chip.textContent === activeCategory);
@@ -264,7 +264,7 @@ function renderDirectory() {
 
 function renderStats(index) {
   const sites = Array.isArray(index.sites) ? index.sites : [];
-  const categories = [...new Set(sites.map((site) => site.category || "Other"))];
+  const categories = [...new Set(sites.map((site) => site.category || "Not Yet Categorized"))];
   const latencies = sites
     .map((site) => Number(site.latency_ms))
     .filter((value) => Number.isFinite(value))
@@ -291,7 +291,7 @@ async function loadDirectory() {
     const index = await response.json();
     allSites = Array.isArray(index.sites) ? index.sites : [];
     renderStats(index);
-    const categories = [...new Set(allSites.map((site) => site.category || "Other"))].sort();
+    const categories = [...new Set(allSites.map((site) => site.category || "Not Yet Categorized"))].sort();
     renderChips(categories);
     renderDirectory();
   } catch (error) {
